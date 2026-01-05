@@ -18,7 +18,7 @@ const verifyMail = async (token, email, name) => {
   const source = fs.readFileSync(templatePath, 'utf-8')
   const template = handlebars.compile(source);
 
-  const verifyLink = `http://localhost:5000/${encodeURIComponent(token)}`
+  const verifyLink = `${process.env.NEXT_PUBLIC_API_URL}/verify/${encodeURIComponent(token)}`
   const htmlToSend = template({
     name,
     verifyLink,
@@ -34,14 +34,14 @@ const verifyMail = async (token, email, name) => {
     // text: `Hey this is just a testing email!`
   }
 
-  transporter.sendMail(mailConfigurations, (error, info) => {
-    if (error) {
-      throw new Error(error);
-    };
+  try {
+    const info = await transporter.sendMail(mailConfigurations);
     console.log('Email sent successfully');
-    console.log(info)
-  })
-
+    console.log(info);
+  } catch (error) {
+    console.error('Error sending email:', error);
+    throw error;
+  }
 }
 
 module.exports = {

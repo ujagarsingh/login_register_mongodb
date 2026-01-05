@@ -21,6 +21,7 @@ const loginValidation = (req, res, next) => {
     email: Joi.string().email().required(),
     password: Joi.string().min(4).max(100).required(),
   })
+
   const { error } = schema.validate(req.body)
   if (error) {
     return res.status(400)

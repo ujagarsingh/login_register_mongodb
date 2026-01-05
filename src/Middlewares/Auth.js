@@ -1,6 +1,7 @@
-const jwt = require('jsonwebtoken')
+const jwt = require('jsonwebtoken');
+const SessionModel = require('../Models/sessionModel');
 
-const ensurAuthenticated = async (req, res, next) => {
+const ensureAuthenticated = async (req, res, next) => {
   const auth = req.headers['authorization'];
   if (!auth) {
     return res.status(403)
@@ -20,17 +21,24 @@ const ensurAuthenticated = async (req, res, next) => {
   }
 
   try {
-    const decodedUser = jwt.verify(token, process.env.JWT_SECRET);
-    req.user = decodedUser;
+    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+
+    const session = await SessionModel.findOne({ userId: decoded.id });
+    if (!session) {
+      return res.status(401).json({
+        success: false,
+        message: "Unauthorized"
+      });
+    }
+
+    req.user = decoded;
     next();
-  }
-  catch (error) {
-    res.status(500)
-      .json({
-        message: "UnAutherized, JWT token wrong or expired!",
-        success: false
-      })
+  } catch {
+    return res.status(401).json({
+      success: false,
+      message: "Unauthorized"
+    });
   }
 }
 
-module.exports = ensurAuthenticated
+module.exports = ensureAuthenticated
